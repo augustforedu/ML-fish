@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fish AI Vision Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Glassmorphism Card */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Modern Tabs */
+        .tab-bar {
+            display: flex;
+            padding: 12px;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-item {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-item.active {
+            background: var(--white);
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-content {
+            padding: 40px 24px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { font-size: 26px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+        p { font-size: 15px; color: #64748b; margin-bottom: 30px; line-height: 1.5; }
+
+        /* Minimal Upload Area */
+        .drop-zone {
+            position: relative;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px dashed rgba(99, 102, 241, 0.2);
+            border-radius: 30px;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .drop-zone:hover {
+            background: var(--white);
+            border-color: var(--primary);
+        }
+
+        .icon-box {
+            font-size: 44px;
+            margin-bottom: 12px;
+            display: inline-block;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        /* Result & Preview Section */
+        .result-group { margin-top: 24px; display: none; }
+
+        .mini-preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 8px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 100px;
+        }
+
+        .mini-preview img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid white; }
+        .mini-preview span { font-size: 12px; color: #94a3b8; font-weight: 500; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+
+        .smart-badge {
+            padding: 20px;
+            border-radius: 24px;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Loading Spinner */
+        .shimmer-loader {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(99, 102, 241, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: rotate 0.8s linear infinite;
+        }
+
+        @keyframes rotate { to { transform: rotate(360deg); } }
+
+        .btn-action {
+            background: none; border: none; padding: 10px 20px; color: #64748b; 
+            font-weight: 600; cursor: pointer; margin-top: 15px; font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn-action:hover { color: var(--primary); }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="tab-bar">
+        <button class="tab-item active" onclick="nav(event, 'home')">Home</button>
+        <button class="tab-item" onclick="nav(event, 'check')">Check</button>
+        <button class="tab-item" onclick="nav(event, 'about')">About</button>
+    </div>
+
+    <div id="home" class="page-content active">
+        <h2>Fish AI Vision</h2>
+        <p>ตรวจสอบรูปภาพปลาด้วยเทคโนโลยี Machine Learning</p>
+    </div>
+
+    <div id="check" class="page-content">
+        <h2>Analyzer</h2>
+        <p>กรุณาเลือกรูปภาพเพื่อเริ่มการวิเคราะห์</p>
+
+        <div class="drop-zone" id="upload-ui" onclick="document.getElementById('file-input').click()">
+            <span class="icon-box">✨</span>
+            <div style="font-weight: 700; color: var(--primary);">Choose Image</div>
+            <input type="file" id="file-input" hidden accept="image/*" onchange="process(this)">
+        </div>
+
+        <div class="shimmer-loader" id="loader"></div>
+
+        <div class="result-group" id="result-group">
+            <div class="mini-preview">
+                <img id="thumb">
+                <span id="fname"></span>
+            </div>
+            <div id="badge" class="smart-badge"></div>
+            <button class="btn-action" onclick="reset()">🔄 Reset Analysis</button>
+        </div>
+    </div>
+
+    <div id="about" class="page-content">
+        <h2>Creators</h2>
+        <p>Minimal & Powerful AI Engine<br>Designed by August Lee</p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+<script>
+    const URL_MODEL = "https://teachablemachine.withgoogle.com/models/Ysu2S8t3b/";
+    let model;
+
+    async function nav(e, id) {
+        document.querySelectorAll('.page-content, .tab-item').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        e.currentTarget.classList.add('active');
+        if(id === 'check' && !model) model = await tmImage.load(URL_MODEL + "model.json", URL_MODEL + "metadata.json");
+    }
+
+    function process(input) {
+        if (input.files?.[0]) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            
+            document.getElementById('upload-ui').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('fname').innerText = file.name;
+
+            reader.onload = e => {
+                const img = new Image();
+                img.src = e.target.result;
+                document.getElementById('thumb').src = e.target.result;
+                img.onload = () => runAI(img);
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function runAI(img) {
+        const pred = await model.predict(img);
+        pred.sort((a, b) => b.probability - a.probability);
+        
+        const best = pred[0];
+        const score = best.probability * 100;
+        const badge = document.getElementById('badge');
+
+        let color = "linear-gradient(135deg, #f87171, #ef4444)"; // Danger
+        if (score > 90) color = "linear-gradient(135deg, #34d399, #10b981)"; // Success
+        else if (score > 50) color = "linear-gradient(135deg, #fbbf24, #f59e0b)"; // Warning
+
+        setTimeout(() => {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('result-group').style.display = 'block';
+            badge.style.background = color;
+            badge.innerHTML = `<div style="font-size: 20px;">${best.className}</div><div style="font-size: 13px; font-weight:400; opacity:0.9;">Confidence: ${score.toFixed(1)}%</div>`;
+        }, 600);
+    }
+
+    function reset() {
+        document.getElementById('file-input').value = "";
+        document.getElementById('upload-ui').style.display = 'block';
+        document.getElementById('result-group').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
